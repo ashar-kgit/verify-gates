@@ -1,0 +1,36 @@
+{
+  "name": "verify-gates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Astro template with CI verification gates: Playwright visual diffs at three breakpoints, axe-core accessibility (WCAG 2.2 AA, 4.5:1 contrast) and Lighthouse CI budgets.",
+  "license": "MIT",
+  "author": "Ashar Khan (https://github.com/ashar-kgit)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test:unit": "vitest run",
+    "gate:contrast": "tsx scripts/check-contrast.ts",
+    "gate:visual": "playwright test tests/visual.spec.ts",
+    "gate:a11y": "playwright test tests/a11y.spec.ts",
+    "gate:lighthouse": "lhci autorun --config=lighthouserc.cjs",
+    "update-baselines": "playwright test tests/visual.spec.ts --update-snapshots",
+    "verify": "npm run test:unit && npm run gate:contrast && npm run build && npm run gate:visual && npm run gate:a11y && npm run gate:lighthouse"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

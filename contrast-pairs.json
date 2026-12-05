@@ -1,0 +1,15 @@
+{
+  "$comment": "Foreground/background token pairs used on the page. min: 4.5 for normal text, 3 for large text (24px+, or 18.66px+ bold) and UI borders.",
+  "pairs": [
+    { "fg": "--color-ink", "bg": "--color-bg", "min": 4.5, "use": "body text" },
+    { "fg": "--color-ink-muted", "bg": "--color-bg", "min": 4.5, "use": "secondary text" },
+    { "fg": "--color-ink", "bg": "--color-surface", "min": 4.5, "use": "card text" },
+    { "fg": "--color-ink-muted", "bg": "--color-surface", "min": 4.5, "use": "card secondary text" },
+    { "fg": "--color-brand", "bg": "--color-bg", "min": 4.5, "use": "links" },
+    { "fg": "--color-brand", "bg": "--color-surface", "min": 4.5, "use": "links on cards" },
+    { "fg": "--color-brand-ink", "bg": "--color-brand", "min": 4.5, "use": "primary button" },
+    { "fg": "--color-accent", "bg": "--color-surface", "min": 4.5, "use": "status labels" },
+    { "fg": "--color-dark-ink", "bg": "--color-dark", "min": 4.5, "use": "dark band text" },
+    { "fg": "--color-dark-muted", "bg": "--color-dark", "min": 4.5, "use": "dark band secondary text" }
+  ]
+}

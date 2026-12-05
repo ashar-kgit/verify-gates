@@ -1,0 +1,138 @@
+---
+import "../styles/tokens.css";
+import "../styles/global.css";
+
+const gates = [
+  {
+    id: "visual",
+    title: "Visual diffs",
+    tool: "Playwright",
+    body: "Full-page screenshots at mobile, tablet and desktop widths are compared with committed baselines. Layout shifts, broken grids and missing sections fail the build with a diff image attached.",
+    detail: "375 · 768 · 1440 px",
+  },
+  {
+    id: "a11y",
+    title: "Accessibility",
+    tool: "axe-core",
+    body: "Every page is scanned against WCAG 2.2 A and AA rules, including 4.5:1 text contrast. Token pairs are checked before the browser even starts.",
+    detail: "0 violations allowed",
+  },
+  {
+    id: "lighthouse",
+    title: "Performance budgets",
+    tool: "Lighthouse CI",
+    body: "Category scores, Core Web Vitals and resource sizes are asserted on every run, so a heavy script or an unoptimised image cannot slip into main.",
+    detail: "Perf ≥ 0.95 · LCP < 2s",
+  },
+];
+
+const budgets = [
+  ["Performance score", "≥ 0.95"],
+  ["Accessibility score", "1.00"],
+  ["Best practices / SEO", "≥ 0.95"],
+  ["Largest Contentful Paint", "< 2.0 s"],
+  ["Cumulative Layout Shift", "< 0.05"],
+  ["Total Blocking Time", "< 150 ms"],
+  ["Total page weight", "< 100 KB"],
+  ["JavaScript shipped", "0 KB"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verify Gates: an Astro template that checks itself</title>
+    <meta
+      name="description"
+      content="An Astro starter with CI gates for visual regressions, WCAG accessibility and Lighthouse performance budgets."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="logo" href="/" aria-label="Verify Gates home">
+          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"></rect><path d="M9 16.5l4.5 4.5L23 11.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span>Verify Gates</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul>
+            <li><a href="#gates">Gates</a></li>
+            <li><a href="#budgets">Budgets</a></li>
+            <li><a href="#run">Run it</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <p class="eyebrow">Astro template</p>
+        <h1 id="hero-title">Pages that prove they work before they ship.</h1>
+        <p class="lead">
+          Three automated gates run on every pull request: visual diffs, accessibility and performance. If a
+          change breaks the layout, the contrast or the budget, the merge button stays grey.
+        </p>
+        <div class="actions">
+          <a class="button" href="#run">Run the gates locally</a>
+          <a class="button button-ghost" href="#gates">See what is checked</a>
+        </div>
+      </section>
+
+      <section id="gates" class="wrap" aria-labelledby="gates-title">
+        <h2 id="gates-title">The gates</h2>
+        <ul class="cards">
+          {
+            gates.map((gate) => (
+              <li class="card">
+                <p class="tool">{gate.tool}</p>
+                <h3>{gate.title}</h3>
+                <p>{gate.body}</p>
+                <p class="detail">{gate.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="budgets" class="band" aria-labelledby="budgets-title">
+        <div class="wrap band-inner">
+          <div>
+            <h2 id="budgets-title">Budgets, not vibes</h2>
+            <p>
+              Lighthouse CI asserts these numbers on the built site. Tighten them as the project grows; loosening one
+              should be a reviewed change, not a shrug.
+            </p>
+          </div>
+          <table>
+            <caption class="visually-hidden">Lighthouse CI budgets</caption>
+            <thead>
+              <tr><th scope="col">Metric</th><th scope="col">Budget</th></tr>
+            </thead>
+            <tbody>
+              {budgets.map(([metric, budget]) => <tr><td>{metric}</td><td>{budget}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="run" class="wrap" aria-labelledby="run-title">
+        <h2 id="run-title">Run it</h2>
+        <ol class="steps">
+          <li><span>Install dependencies and Chromium</span><code>npm ci && npx playwright install chromium</code></li>
+          <li><span>Check token contrast</span><code>npm run gate:contrast</code></li>
+          <li><span>Build, then run every gate</span><code>npm run verify</code></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>MIT licensed template. Built with Astro, Playwright, axe-core and Lighthouse CI.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+/*
+ * Design tokens. Every text/background pairing the page uses is listed in
+ * contrast-pairs.json and checked by `npm run gate:contrast` (WCAG 1.4.3: 4.5:1
+ * for body text, 3:1 for large text and UI). axe-core then re-checks the
+ * rendered page, so a token change and a one-off override are both caught.
+ */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f4f6fb;
+  --color-ink: #141a2b;
+  --color-ink-muted: #4a5168;
+  --color-brand: #2348c4;
+  --color-brand-ink: #ffffff;
+  --color-accent: #0f6e5c;
+  --color-border: #d5dae6;
+  --color-dark: #101527;
+  --color-dark-ink: #e8ebf5;
+  --color-dark-muted: #aab2cc;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius: 10px;
+  --space: clamp(1rem, 2.5vw, 1.5rem);
+  --max: 70rem;
+}

@@ -1,0 +1,108 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-contrast:
+    name: Unit tests + token contrast
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run gate:contrast
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/, retention-days: 7 }
+
+  visual:
+    name: Visual diffs (mobile / tablet / desktop)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only used to commit first-run Linux baselines on main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist/ }
+
+      # Baselines are per platform. The repo ships Windows baselines from local runs; the first
+      # push to main records the Linux ones and commits them. Every later run compares against them.
+      - name: Check for Linux baselines
+        id: baselines
+        run: |
+          if [ -d tests/__screenshots__/linux ]; then echo "missing=false" >> "$GITHUB_OUTPUT"; else echo "missing=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Bootstrap Linux baselines (first run on main only)
+        if: steps.baselines.outputs.missing == 'true' && github.event_name == 'push'
+        run: |
+          echo "::warning::No Linux baselines yet. Recording them now; visual comparison starts with the next run."
+          npx playwright test tests/visual.spec.ts --update-snapshots=missing
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/__screenshots__/linux
+          git commit -m "chore: record Linux visual baselines [skip ci]"
+          git push
+
+      - name: Compare against baselines
+        if: steps.baselines.outputs.missing == 'false' || github.event_name != 'push'
+        run: npm run gate:visual
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: visual-diffs, path: "playwright-report/\ntest-results/", retention-days: 14 }
+
+  a11y:
+    name: Accessibility (axe-core, WCAG 2.2 AA)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist/ }
+      - run: npm run gate:a11y
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: a11y-report, path: playwright-report/, retention-days: 14 }
+
+  lighthouse:
+    name: Lighthouse CI budgets
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist/ }
+      - run: npm run gate:lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lighthouse-reports, path: .lighthouseci/reports/, retention-days: 14 }
